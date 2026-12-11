@@ -1,10 +1,8 @@
 // Notemory landing page: language (Turkish / English, no cookies or storage: ?lang= in the address),
-// scroll reveals (off with Reduce Motion), the App Store button. No trackers, no requests elsewhere.
+// scroll reveals (off with Reduce Motion), Apple's App Store badge in the page's language. No trackers,
+// no requests elsewhere.
 (function () {
   "use strict";
-
-  // Flip to true once the app is live on the App Store: the button then links to the store page.
-  var APP_LIVE = false;
 
   var TR = {
     "skip": "İçeriğe geç",
@@ -14,10 +12,7 @@
     "nav.support": "Destek",
     "hero.sub": "Ders Kaydı ve Notlar",
     "hero.lead": "Dersi kaydet, Apple Pencil ile slaytlarının üzerine not al. Yazdığın bir yere dokun, hocanın o anda ne dediğini dinle. Yapay zekâ da hepsini, ilgili slaytı gösteren özetlere ve testlere dönüştürsün.",
-    "store.small": "Çok yakında",
-    "store.label": "App Store’da",
-    "store.liveSmall": "App Store’dan",
-    "store.liveLabel": "İndir",
+    "store.alt": "App Store’dan İndirin",
     "hero.more": "Nasıl çalıştığını gör",
     "hero.note": "iPad için. Apple Pencil ile ya da parmağınla yazabilirsin; başlamak ücretsiz.",
     "rec.over": "Yazarken kaydet",
@@ -99,6 +94,9 @@
     "plans.note": "Yapay zekâ özelliklerinin aylık kullanım hakkı vardır; ne kadar kaldığını Ayarlar’da görebilirsin. Abonelikler kendiliğinden yenilenir; Apple Hesabı ayarlarından iptal edebilirsin.",
     "faq.over": "SSS",
     "faq.title": "Sorular",
+    "q0": "Notemory’yi nereden indirebilirim?",
+    "a0": "App Store’dan, iPadOS 26 veya daha yeni bir iPad için. İndirmesi ve başlaması ücretsiz.",
+    "a0.link": "App Store’da Notemory",
     "q1": "Notemory hangi cihazlarda çalışır?",
     "a1": "iPadOS 26 veya daha yeni bir sürümü olan iPad’lerde. Yazmak için en rahatı Apple Pencil, ama parmağınla da yazabilirsin.",
     "q2": "Ders kaydım internete yükleniyor mu?",
@@ -124,7 +122,7 @@
     "foot.privacy2": "Privacy Policy",
     "foot.support2": "Support",
     "foot.contact": "İletişim",
-    "foot.fine": "© 2026 Vela Systems. Apple, iPad, Apple Pencil ve iCloud, Apple Inc.’in ticari markalarıdır. Yazı tipleri: Bricolage Grotesque ve DM Sans (SIL Open Font License,",
+    "foot.fine": "© 2026 Vela Systems. Apple, Apple logosu, iPad, Apple Pencil ve iCloud, Apple Inc.’in ABD’de ve diğer ülkelerde tescilli ticari markalarıdır. App Store, Apple Inc.’in hizmet markasıdır. Yazı tipleri: Bricolage Grotesque ve DM Sans (SIL Open Font License,",
     "alt.lecture": "Yuvarlak içine alınmış bir kelime, oynatma çubuğu ve canlı dökümle bir ders slaytı",
     "alt.ink": "“Glukokinaz” kelimesinin kırmızı kalemle yuvarlak içine alındığı slayt",
     "alt.summary": "Slaytların yanında, her maddesi slayt numarasını gösteren bir özet",
@@ -136,9 +134,8 @@
     "alt.import": "Bir derse ses kaydı içe aktarma",
     "alt.simulation": "Süreli sınav provasını hazırlama: soru türleri, uzunluk ve zorluk",
     "meta.title": "Notemory: Ders Kaydı ve Notlar, iPad için",
-    "meta.description": "Dersi kaydet, Apple Pencil ile slaytlarına not al, yazdığın yere dokunup o anı dinle. Seni slayta götüren özetler ve testler. iPad için."
+    "meta.description": "Dersi kaydet, Apple Pencil ile slaytlarına not al, yazdığın yere dokunup o anı dinle. Seni slayta götüren özetler ve testler. iPad için, App Store’da."
   };
-  var EN_LIVE = { "store.liveSmall": "Download on", "store.liveLabel": "the App Store" };
 
   var root = document.documentElement;
   var english = {}; // the page's own (English) texts, kept to switch back
@@ -153,7 +150,6 @@
 
   function text(lang, key) {
     if (lang === "tr" && TR[key] !== undefined) return TR[key];
-    if (EN_LIVE[key] !== undefined) return EN_LIVE[key];
     return english[key];
   }
 
@@ -166,6 +162,10 @@
     altNodes.forEach(function (el) {
       el.alt = lang === "tr" ? (TR[el.dataset.i18nAlt] || el.alt) : english["alt:" + el.dataset.i18nAlt];
     });
+    // Apple's own badge artwork for the language, unmodified (Turkish badge on the Turkish page).
+    document.querySelectorAll("img[data-badge]").forEach(function (img) {
+      img.src = "assets/img/app-store-badge-" + lang + ".svg";
+    });
     document.querySelectorAll("img[data-shot]").forEach(function (img) {
       img.src = "assets/img/" + lang + "-" + img.dataset.shot + ".webp";
     });
@@ -176,29 +176,7 @@
     document.title = text(lang, "meta.title");
     description.content = text(lang, "meta.description");
     document.querySelectorAll(".lang button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.lang === lang)); });
-    storeButtons(lang);
   }
-
-  function storeButtons(lang) {
-    document.querySelectorAll("[data-store]").forEach(function (a) {
-      var small = a.querySelector('[data-i18n="store.small"]');
-      var label = a.querySelector('[data-i18n="store.label"]');
-      if (APP_LIVE) {
-        a.removeAttribute("aria-disabled");
-        a.removeAttribute("tabindex");
-        small.textContent = text(lang, "store.liveSmall");
-        label.textContent = text(lang, "store.liveLabel");
-      } else {
-        // Until the app is live: not a link anywhere yet.
-        a.setAttribute("aria-disabled", "true");
-        a.setAttribute("tabindex", "-1");
-      }
-    });
-  }
-
-  document.querySelectorAll("[data-store]").forEach(function (a) {
-    a.addEventListener("click", function (e) { if (!APP_LIVE) e.preventDefault(); });
-  });
 
   document.querySelectorAll(".lang button").forEach(function (b) {
     b.addEventListener("click", function () {
